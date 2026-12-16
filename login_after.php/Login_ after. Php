@@ -1,0 +1,32 @@
+<?php
+// login_after.php - الكود الصح (بعد الإصلاح)
+session_start();
+$conn = mysqli_connect("localhost", "root", "", "mydb");
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = $_POST['username'];
+    $password = $_POST['password'];
+
+    // ✅ إصلاح 1: Prepared Statement - يمنع SQL Injection
+    $stmt = $conn->prepare("SELECT id, password FROM users WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+
+    // ✅ إصلاح 2: password_verify بدل مقارنة نص عادي
+    // ✅ إصلاح 3: session للتحقق من الدخول
+    if ($user && password_verify($password, $user['password'])) {
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['username'] = $username;
+        echo "تم الدخول بنجاح - مرحبا " . htmlspecialchars($username);
+    } else {
+        echo "اسم المستخدم أو كلمة السر غلط";
+    }
+}
+?>
+<form method="POST">
+  <input type="text" name="username" placeholder="اسم المستخدم" required>
+  <input type="password" name="password" placeholder="كلمة السر" required>
+  <button>دخول</button>
+</form>
