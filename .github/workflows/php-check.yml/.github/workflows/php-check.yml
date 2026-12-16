@@ -9,3 +9,4 @@ jobs:
       - uses: actions/checkout@v4
       - name: فحص ملفات PHP
         run: php -l login_before.php && php -l Login_after.php
+      - run: php -l login_after.php
