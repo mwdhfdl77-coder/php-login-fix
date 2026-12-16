@@ -1,0 +1,11 @@
+name: فحص PHP
+
+on: [push]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: فحص ملفات PHP
+        run: php -l login_before.php && php -l Login_after.php
